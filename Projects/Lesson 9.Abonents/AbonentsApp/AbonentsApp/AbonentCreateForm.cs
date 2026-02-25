@@ -1,11 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Linq;
+using System.IO;
 using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace AbonentsApp
@@ -15,23 +11,65 @@ namespace AbonentsApp
         public AbonentCreateForm()
         {
             InitializeComponent();
+
+            txtLastname.TextChanged += ClearErrorOnInput;
+            txtFirstname.TextChanged += ClearErrorOnInput;
+            txtSecondname.TextChanged += ClearErrorOnInput;
+            txtPhone.TextChanged += ClearErrorOnInput;
         }
 
         private void btnCancel_Click(object sender, EventArgs e)
         {
-            Close(); // Закриваємо форму без збереження даних
+            Close();
         }
 
         private void btnCreate_Click(object sender, EventArgs e)
         {
-            //обрізає пусті символи з початку та кінця рядка
-            string lastName = txtLastname.Text.Trim();
+            
+            bool isValid = true;
 
-            if (lastName.Length == 0) // Якщо довжина масиву 0
+            if (string.IsNullOrWhiteSpace(txtLastname.Text))
             {
-                lbInvalidLastname.Visible = true; // Показуємо повідомлення про помилку
+                ShowError(txtLastname, lbInvalidLastname);
+                isValid = false;
             }
 
+
+            if (isValid)
+            {
+                string lastName = txtLastname.Text.Trim();
+                string firstName = txtFirstname.Text.Trim();
+                string secondName = txtSecondname.Text.Trim();
+                string phone = txtPhone.Text.Trim();
+                string fileStorage = "contacts.txt";
+
+                if (!File.Exists(fileStorage)) File.Create(fileStorage).Close();
+
+                File.AppendAllText(fileStorage,
+                    $"{lastName} {firstName} {secondName} {phone}{Environment.NewLine}",
+                    Encoding.UTF8);
+
+                DialogResult = DialogResult.OK;
+            }
+        }
+
+        private void ShowError(TextBox tb, Label lb)
+        {
+            lb.Visible = true;
+            tb.Tag = "Invalid"; 
+            tb.Refresh();
+        }
+
+        private void ClearErrorOnInput(object sender, EventArgs e)
+        {
+            TextBox tb = (TextBox)sender;
+            if (tb.Tag?.ToString() == "Invalid")
+            {
+                tb.Tag = null;
+                tb.Refresh(); 
+
+                if (tb == txtLastname) lbInvalidLastname.Visible = false;
+            }
         }
     }
 }

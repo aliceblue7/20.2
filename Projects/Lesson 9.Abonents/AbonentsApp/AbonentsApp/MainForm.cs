@@ -10,8 +10,10 @@ namespace AbonentsApp
         private void btnCreateAbontent_Click(object sender, EventArgs e)
         {
             AbonentCreateForm dlg = new AbonentCreateForm();
-            dlg.ShowDialog();
-            //MessageBox.Show("Створення абонента");
+            if(dlg.ShowDialog() == DialogResult.OK)
+            {
+                MessageBox.Show("Абонент створений успішно!");
+            }
         }
     }
 }
